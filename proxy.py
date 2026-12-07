@@ -707,7 +707,10 @@ class ProxyToServerHelper(ConnectionHandler):
         if not self.use_tls:
             # Modifying the request from "GET http://google.fr/test HTTP/1.1" to "GET /test HTTP/1.1"
             self.logger.debug("Modifying %s", pretty(events[0]))
-            path = urlparse(events[0].target).path
+            _parsed = urlparse(events[0].target)
+            path = _parsed.path or b"/"
+            if _parsed.query:
+                path = path + b"?" + _parsed.query
             events[0].target = path
 
         self._send(events)
